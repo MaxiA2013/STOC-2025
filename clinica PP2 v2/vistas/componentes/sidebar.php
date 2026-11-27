@@ -233,6 +233,17 @@
                 <span>Mi Gestion</span>
             </a>
         </li>
+        
+        <!-- modulo de pagos -->
+        <li>
+            <a href="index.php?page=economico"
+                class="nav-link text-white">
+
+                <i class="bi bi-clock-history"></i>
+
+                <span>Gestion Pagos</span>
+            </a>
+        </li>
 
 
         <?php if ($_SESSION['id_perfil'] == '1'): ?>

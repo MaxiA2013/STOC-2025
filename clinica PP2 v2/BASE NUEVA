@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS `clinica`.`estados` (
   `descripcion` VARCHAR(100) NULL DEFAULT NULL,
   PRIMARY KEY (`id_estados`))
 ENGINE = InnoDB
-AUTO_INCREMENT = 8
+AUTO_INCREMENT = 15
 DEFAULT CHARACTER SET = utf8;
 
 
@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS `clinica`.`agenda` (
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB
-AUTO_INCREMENT = 16
+AUTO_INCREMENT = 39
 DEFAULT CHARACTER SET = utf8;
 
 
@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS `clinica`.`persona` (
   `fecha_nacimiento` DATE NOT NULL,
   PRIMARY KEY (`id_persona`))
 ENGINE = InnoDB
-AUTO_INCREMENT = 22
+AUTO_INCREMENT = 26
 DEFAULT CHARACTER SET = utf8;
 
 
@@ -96,7 +96,7 @@ CREATE TABLE IF NOT EXISTS `clinica`.`usuario` (
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB
-AUTO_INCREMENT = 22
+AUTO_INCREMENT = 26
 DEFAULT CHARACTER SET = utf8;
 
 
@@ -121,6 +121,21 @@ DEFAULT CHARACTER SET = utf8;
 
 
 -- -----------------------------------------------------
+-- Table `clinica`.`obra_social`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `clinica`.`obra_social` ;
+
+CREATE TABLE IF NOT EXISTS `clinica`.`obra_social` (
+  `id_obra_social` INT(11) NOT NULL AUTO_INCREMENT,
+  `nombre_obra_social` VARCHAR(500) NULL DEFAULT NULL,
+  `detalle` VARCHAR(500) NULL DEFAULT NULL,
+  PRIMARY KEY (`id_obra_social`))
+ENGINE = InnoDB
+AUTO_INCREMENT = 10
+DEFAULT CHARACTER SET = utf8;
+
+
+-- -----------------------------------------------------
 -- Table `clinica`.`turno`
 -- -----------------------------------------------------
 DROP TABLE IF EXISTS `clinica`.`turno` ;
@@ -130,16 +145,23 @@ CREATE TABLE IF NOT EXISTS `clinica`.`turno` (
   `minutos_turnos` INT(11) NOT NULL,
   `fecha_hora` DATETIME NOT NULL,
   `disponible` TINYINT(1) NOT NULL DEFAULT 1,
+  `con_obra_social` TINYINT(1) NOT NULL DEFAULT 0,
+  `obra_social_id_obra_social` INT(11) NULL DEFAULT NULL,
   `agenda_id_agenda` INT(11) NOT NULL,
   PRIMARY KEY (`id_turnos`),
   INDEX `fk_turno_agenda1_idx` (`agenda_id_agenda` ASC) ,
+  INDEX `obra_social_id_obra_social` (`obra_social_id_obra_social` ASC) ,
   CONSTRAINT `fk_turno_agenda1`
     FOREIGN KEY (`agenda_id_agenda`)
     REFERENCES `clinica`.`agenda` (`id_agenda`)
     ON DELETE NO ACTION
-    ON UPDATE NO ACTION)
+    ON UPDATE NO ACTION,
+  CONSTRAINT `turno_ibfk_1`
+    FOREIGN KEY (`obra_social_id_obra_social`)
+    REFERENCES `clinica`.`obra_social` (`id_obra_social`)
+    ON DELETE SET NULL)
 ENGINE = InnoDB
-AUTO_INCREMENT = 343
+AUTO_INCREMENT = 1657
 DEFAULT CHARACTER SET = utf8;
 
 
@@ -173,7 +195,7 @@ CREATE TABLE IF NOT EXISTS `clinica`.`agenda_turno` (
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB
-AUTO_INCREMENT = 13
+AUTO_INCREMENT = 50
 DEFAULT CHARACTER SET = utf8;
 
 
@@ -613,14 +635,22 @@ DROP TABLE IF EXISTS `clinica`.`cita` ;
 
 CREATE TABLE IF NOT EXISTS `clinica`.`cita` (
   `id_cita` INT(11) NOT NULL AUTO_INCREMENT,
-  `razon` VARCHAR(500) NOT NULL,
-  `asistencia_doctor` TINYINT(1) NOT NULL DEFAULT 1,
-  `asistencia_paciente` TINYINT(1) NOT NULL DEFAULT 1,
-  `confirmacion_id_confirmacion` INT(11) NOT NULL,
-  `confirmacion_agenda_turno_id_agenda_turno` INT(11) NOT NULL,
+  `agenda_turno_id_agenda_turno` INT(11) NOT NULL,
+  `razon` VARCHAR(500) NULL DEFAULT NULL,
+  `asistencia_doctor` TINYINT(1) NULL DEFAULT NULL,
+  `asistencia_paciente` TINYINT(1) NULL DEFAULT NULL,
+  `fecha_asistencia_doctor` DATETIME NULL DEFAULT NULL,
+  `fecha_asistencia_paciente` DATETIME NULL DEFAULT NULL,
+  `asistencia_paciente_por_doctor` TINYINT(1) NOT NULL DEFAULT 0,
+  `fecha_finalizacion` DATETIME NULL DEFAULT NULL,
   PRIMARY KEY (`id_cita`),
-  INDEX `fk_cita_confirmacion1_idx` (`confirmacion_id_confirmacion` ASC, `confirmacion_agenda_turno_id_agenda_turno` ASC) )
+  UNIQUE INDEX `uq_cita_agenda_turno` (`agenda_turno_id_agenda_turno` ASC) ,
+  CONSTRAINT `fk_cita_agenda_turno`
+    FOREIGN KEY (`agenda_turno_id_agenda_turno`)
+    REFERENCES `clinica`.`agenda_turno` (`id_agenda_turno`)
+    ON UPDATE CASCADE)
 ENGINE = InnoDB
+AUTO_INCREMENT = 7
 DEFAULT CHARACTER SET = utf8;
 
 
@@ -699,13 +729,22 @@ DROP TABLE IF EXISTS `clinica`.`confirmacion` ;
 
 CREATE TABLE IF NOT EXISTS `clinica`.`confirmacion` (
   `id_confirmacion` INT(11) NOT NULL AUTO_INCREMENT,
-  `confirmacion_paciente` TINYINT(1) NULL DEFAULT 0,
-  `confirmacion_doctor` TINYINT(1) NULL DEFAULT 0,
+  `confirmacion_paciente` TINYINT(1) NULL DEFAULT NULL,
+  `confirmacion_doctor` TINYINT(1) NULL DEFAULT NULL,
   `agenda_turno_id_agenda_turno` INT(11) NOT NULL,
+  `fecha_envio` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+  `fecha_confirmacion_paciente` DATETIME NULL DEFAULT NULL,
+  `fecha_confirmacion_doctor` DATETIME NULL DEFAULT NULL,
   PRIMARY KEY (`id_confirmacion`, `agenda_turno_id_agenda_turno`),
-  INDEX `fk_confirmacion_agenda_turno1_idx` (`agenda_turno_id_agenda_turno` ASC) )
+  UNIQUE INDEX `uq_confirmacion_agenda_turno` (`agenda_turno_id_agenda_turno` ASC) ,
+  INDEX `fk_confirmacion_agenda_turno1_idx` (`agenda_turno_id_agenda_turno` ASC) ,
+  CONSTRAINT `fk_confirmacion_agenda_turno`
+    FOREIGN KEY (`agenda_turno_id_agenda_turno`)
+    REFERENCES `clinica`.`agenda_turno` (`id_agenda_turno`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE)
 ENGINE = InnoDB
-AUTO_INCREMENT = 7
+AUTO_INCREMENT = 13
 DEFAULT CHARACTER SET = utf8;
 
 
@@ -983,21 +1022,6 @@ DEFAULT CHARACTER SET = utf8;
 
 
 -- -----------------------------------------------------
--- Table `clinica`.`obra_social`
--- -----------------------------------------------------
-DROP TABLE IF EXISTS `clinica`.`obra_social` ;
-
-CREATE TABLE IF NOT EXISTS `clinica`.`obra_social` (
-  `id_obra_social` INT(11) NOT NULL AUTO_INCREMENT,
-  `nombre_obra_social` VARCHAR(500) NULL DEFAULT NULL,
-  `detalle` VARCHAR(500) NULL DEFAULT NULL,
-  PRIMARY KEY (`id_obra_social`))
-ENGINE = InnoDB
-AUTO_INCREMENT = 10
-DEFAULT CHARACTER SET = utf8;
-
-
--- -----------------------------------------------------
 -- Table `clinica`.`doctor_obra_social`
 -- -----------------------------------------------------
 DROP TABLE IF EXISTS `clinica`.`doctor_obra_social` ;
@@ -1157,12 +1181,19 @@ DROP TABLE IF EXISTS `clinica`.`ficha_medica` ;
 
 CREATE TABLE IF NOT EXISTS `clinica`.`ficha_medica` (
   `id_ficha_medica` INT(11) NOT NULL AUTO_INCREMENT,
-  `altura` VARCHAR(45) NOT NULL,
-  `peso` VARCHAR(45) NOT NULL,
-  `medicacion_actual` VARCHAR(500) NOT NULL,
-  `observaciones` VARCHAR(500) NOT NULL,
+  `altura` VARCHAR(45) NULL DEFAULT NULL,
+  `peso` VARCHAR(45) NULL DEFAULT NULL,
+  `medicacion_actual` VARCHAR(500) NULL DEFAULT NULL,
+  `observaciones` VARCHAR(500) NULL DEFAULT NULL,
+  `diagnostico` VARCHAR(500) NULL DEFAULT NULL,
+  `indicaciones` TEXT NULL DEFAULT NULL,
+  `tratamiento` TEXT NULL DEFAULT NULL,
+  `proximo_control` DATE NULL DEFAULT NULL,
   `cita_id_cita` INT(11) NOT NULL,
+  `fecha_registro` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+  `fecha_modificacion` DATETIME NULL DEFAULT NULL,
   PRIMARY KEY (`id_ficha_medica`),
+  UNIQUE INDEX `uq_ficha_medica_cita` (`cita_id_cita` ASC) ,
   INDEX `fk_diagnostico_cita1_idx` (`cita_id_cita` ASC) ,
   CONSTRAINT `fk_diagnostico_cita1`
     FOREIGN KEY (`cita_id_cita`)
@@ -1170,6 +1201,46 @@ CREATE TABLE IF NOT EXISTS `clinica`.`ficha_medica` (
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB
+AUTO_INCREMENT = 5
+DEFAULT CHARACTER SET = utf8;
+
+
+-- -----------------------------------------------------
+-- Table `clinica`.`ficha_compartida`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `clinica`.`ficha_compartida` ;
+
+CREATE TABLE IF NOT EXISTS `clinica`.`ficha_compartida` (
+  `id_ficha_compartida` INT(11) NOT NULL AUTO_INCREMENT,
+  `ficha_medica_id_ficha_medica` INT(11) NOT NULL,
+  `doctor_origen_id_doctor` INT(11) NOT NULL,
+  `doctor_destino_id_doctor` INT(11) NOT NULL,
+  `mensaje` VARCHAR(500) NULL DEFAULT NULL,
+  `fecha_compartida` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+  `fecha_visto` DATETIME NULL DEFAULT NULL,
+  `activa` TINYINT(1) NOT NULL DEFAULT 1,
+  `fecha_revocada` DATETIME NULL DEFAULT NULL,
+  PRIMARY KEY (`id_ficha_compartida`),
+  UNIQUE INDEX `uq_ficha_compartida_destino` (`ficha_medica_id_ficha_medica` ASC, `doctor_destino_id_doctor` ASC) ,
+  INDEX `idx_ficha_compartida_destino` (`doctor_destino_id_doctor` ASC, `activa` ASC) ,
+  INDEX `idx_ficha_compartida_origen` (`doctor_origen_id_doctor` ASC, `activa` ASC) ,
+  CONSTRAINT `fk_ficha_compartida_destino`
+    FOREIGN KEY (`doctor_destino_id_doctor`)
+    REFERENCES `clinica`.`doctor` (`id_doctor`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `fk_ficha_compartida_ficha`
+    FOREIGN KEY (`ficha_medica_id_ficha_medica`)
+    REFERENCES `clinica`.`ficha_medica` (`id_ficha_medica`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `fk_ficha_compartida_origen`
+    FOREIGN KEY (`doctor_origen_id_doctor`)
+    REFERENCES `clinica`.`doctor` (`id_doctor`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE)
+ENGINE = InnoDB
+AUTO_INCREMENT = 2
 DEFAULT CHARACTER SET = utf8;
 
 
@@ -1261,7 +1332,7 @@ CREATE TABLE IF NOT EXISTS `clinica`.`mes` (
   `nombre_mes` VARCHAR(45) NOT NULL,
   PRIMARY KEY (`id_mes`))
 ENGINE = InnoDB
-AUTO_INCREMENT = 6
+AUTO_INCREMENT = 7
 DEFAULT CHARACTER SET = utf8;
 
 
@@ -1497,17 +1568,21 @@ CREATE TABLE IF NOT EXISTS `clinica`.`notificacion` (
   `id_notificacion` INT(11) NOT NULL AUTO_INCREMENT,
   `titulo` VARCHAR(150) NOT NULL,
   `mensaje` TEXT NOT NULL,
+  `tipo` VARCHAR(50) NOT NULL DEFAULT 'general',
+  `url` VARCHAR(255) NULL DEFAULT NULL,
   `leida` TINYINT(1) NULL DEFAULT 0,
   `fecha_creacion` DATETIME NULL DEFAULT CURRENT_TIMESTAMP(),
   `usuario_id_usuario` INT(11) NOT NULL,
-  PRIMARY KEY (`id_notificacion`, `usuario_id_usuario`),
+  PRIMARY KEY (`id_notificacion`),
   INDEX `fk_notificacion_usuario1_idx` (`usuario_id_usuario` ASC) ,
+  INDEX `idx_usuario` (`usuario_id_usuario` ASC) ,
   CONSTRAINT `fk_notificacion_usuario1`
     FOREIGN KEY (`usuario_id_usuario`)
     REFERENCES `clinica`.`usuario` (`id_usuario`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB
+AUTO_INCREMENT = 110
 DEFAULT CHARACTER SET = utf8;
 
 
@@ -1602,19 +1677,19 @@ DEFAULT CHARACTER SET = utf8;
 
 
 -- -----------------------------------------------------
--- Table `clinica`.`paciente-obra_social`
+-- Table `clinica`.`paciente_obra_social`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `clinica`.`paciente-obra_social` ;
+DROP TABLE IF EXISTS `clinica`.`paciente_obra_social` ;
 
-CREATE TABLE IF NOT EXISTS `clinica`.`paciente-obra_social` (
-  `id_paciente-obra_social` INT(11) NOT NULL AUTO_INCREMENT,
+CREATE TABLE IF NOT EXISTS `clinica`.`paciente_obra_social` (
+  `id_paciente_obra_social` INT(11) NOT NULL AUTO_INCREMENT,
   `paciente_id_paciente` INT(11) NOT NULL,
-  `obra-social_id_obra-social` INT(11) NOT NULL,
-  PRIMARY KEY (`id_paciente-obra_social`),
+  `obra_social_id_obra_social` INT(11) NOT NULL,
+  PRIMARY KEY (`id_paciente_obra_social`),
   INDEX `fk_paciente-obra_social_paciente2_idx` (`paciente_id_paciente` ASC) ,
-  INDEX `fk_paciente-obra_social_obra-social2_idx` (`obra-social_id_obra-social` ASC) ,
+  INDEX `fk_paciente-obra_social_obra-social2_idx` (`obra_social_id_obra_social` ASC) ,
   CONSTRAINT `fk_paciente-obra_social_obra-social2`
-    FOREIGN KEY (`obra-social_id_obra-social`)
+    FOREIGN KEY (`obra_social_id_obra_social`)
     REFERENCES `clinica`.`obra_social` (`id_obra_social`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION,
@@ -1624,6 +1699,7 @@ CREATE TABLE IF NOT EXISTS `clinica`.`paciente-obra_social` (
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB
+AUTO_INCREMENT = 6
 DEFAULT CHARACTER SET = utf8;
 
 
@@ -1638,7 +1714,7 @@ CREATE TABLE IF NOT EXISTS `clinica`.`perfil` (
   `descripcion` VARCHAR(500) NULL DEFAULT NULL,
   PRIMARY KEY (`id_perfil`))
 ENGINE = InnoDB
-AUTO_INCREMENT = 5
+AUTO_INCREMENT = 6
 DEFAULT CHARACTER SET = utf8;
 
 
@@ -1665,6 +1741,7 @@ CREATE TABLE IF NOT EXISTS `clinica`.`perfiles_modulos` (
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB
+AUTO_INCREMENT = 3
 DEFAULT CHARACTER SET = utf8;
 
 
@@ -1871,7 +1948,7 @@ CREATE TABLE IF NOT EXISTS `clinica`.`recuperar_contrasena` (
     FOREIGN KEY (`id_usuario`)
     REFERENCES `clinica`.`usuario` (`id_usuario`))
 ENGINE = InnoDB
-AUTO_INCREMENT = 5
+AUTO_INCREMENT = 6
 DEFAULT CHARACTER SET = utf8mb4;
 
 
@@ -1894,6 +1971,86 @@ CREATE TABLE IF NOT EXISTS `clinica`.`riesgos` (
     ON UPDATE NO ACTION)
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8;
+
+
+-- -----------------------------------------------------
+-- Table `clinica`.`signos_vitales`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `clinica`.`signos_vitales` ;
+
+CREATE TABLE IF NOT EXISTS `clinica`.`signos_vitales` (
+  `id_signos_vitales` INT(11) NOT NULL AUTO_INCREMENT,
+  `presion_sistolica` SMALLINT(6) NULL DEFAULT NULL,
+  `presion_diastolica` SMALLINT(6) NULL DEFAULT NULL,
+  `frecuencia_cardiaca` SMALLINT(6) NULL DEFAULT NULL,
+  `temperatura` DECIMAL(3,1) NULL DEFAULT NULL,
+  `saturacion_oxigeno` TINYINT(3) UNSIGNED NULL DEFAULT NULL,
+  `fecha_registro` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+  `ficha_medica_id_ficha_medica` INT(11) NOT NULL,
+  PRIMARY KEY (`id_signos_vitales`),
+  UNIQUE INDEX `uq_signos_ficha` (`ficha_medica_id_ficha_medica` ASC) ,
+  CONSTRAINT `fk_signos_ficha_medica`
+    FOREIGN KEY (`ficha_medica_id_ficha_medica`)
+    REFERENCES `clinica`.`ficha_medica` (`id_ficha_medica`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE)
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8;
+
+
+-- -----------------------------------------------------
+-- Table `clinica`.`suscripcion_push`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `clinica`.`suscripcion_push` ;
+
+CREATE TABLE IF NOT EXISTS `clinica`.`suscripcion_push` (
+  `id_suscripcion` INT(11) NOT NULL AUTO_INCREMENT,
+  `usuario_id_usuario` INT(11) NOT NULL,
+  `endpoint` TEXT NOT NULL,
+  `p256dh` TEXT NOT NULL,
+  `auth` TEXT NOT NULL,
+  `fecha_creacion` DATETIME NULL DEFAULT CURRENT_TIMESTAMP(),
+  PRIMARY KEY (`id_suscripcion`),
+  INDEX `usuario_id_usuario` (`usuario_id_usuario` ASC) ,
+  CONSTRAINT `suscripcion_push_ibfk_1`
+    FOREIGN KEY (`usuario_id_usuario`)
+    REFERENCES `clinica`.`usuario` (`id_usuario`))
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8;
+
+
+-- -----------------------------------------------------
+-- Table `clinica`.`turno_historial`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `clinica`.`turno_historial` ;
+
+CREATE TABLE IF NOT EXISTS `clinica`.`turno_historial` (
+  `id_turno_historial` INT(11) NOT NULL AUTO_INCREMENT,
+  `turno_id_turnos` INT(11) NOT NULL,
+  `usuario_id_usuario` INT(11) NULL DEFAULT NULL,
+  `usuario_nombre` VARCHAR(150) NOT NULL DEFAULT 'Sistema',
+  `usuario_perfil` VARCHAR(50) NULL DEFAULT NULL,
+  `accion` VARCHAR(50) NOT NULL,
+  `campo_modificado` VARCHAR(50) NULL DEFAULT NULL,
+  `valor_anterior` VARCHAR(255) NULL DEFAULT NULL,
+  `valor_nuevo` VARCHAR(255) NULL DEFAULT NULL,
+  `detalle` VARCHAR(255) NULL DEFAULT NULL,
+  `fecha_registro` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+  PRIMARY KEY (`id_turno_historial`),
+  INDEX `usuario_id_usuario` (`usuario_id_usuario` ASC) ,
+  INDEX `idx_turno_fecha` (`turno_id_turnos` ASC, `fecha_registro` ASC) ,
+  CONSTRAINT `turno_historial_ibfk_1`
+    FOREIGN KEY (`turno_id_turnos`)
+    REFERENCES `clinica`.`turno` (`id_turnos`)
+    ON DELETE CASCADE,
+  CONSTRAINT `turno_historial_ibfk_2`
+    FOREIGN KEY (`usuario_id_usuario`)
+    REFERENCES `clinica`.`usuario` (`id_usuario`)
+    ON DELETE SET NULL)
+ENGINE = InnoDB
+AUTO_INCREMENT = 152
+DEFAULT CHARACTER SET = utf8;
+
 
 -- -----------------------------------------------------
 -- Table `clinica`.`usuario_has_perfil`

@@ -2,9 +2,7 @@
 require_once __DIR__ . '/conexion.php';
 require_once __DIR__ . '/turno.php';
 
-/**
- * Actualiza los estados de turnos vencidos.
- *
+/**Actualiza los estados de turnos vencidos.
  * Los ids de estado NO están escritos a mano: se leen de la tabla
  * "estados" buscando cada uno por su nombre (sin importar mayúsculas
  * ni tildes).
@@ -113,8 +111,15 @@ class ActualizadorTurnos
                 FROM agenda_turno at
                 INNER JOIN turno t
                     ON at.turno_id_turnos = t.id_turnos
+                LEFT JOIN cita ci
+                    ON ci.agenda_turno_id_agenda_turno = at.id_agenda_turno
                 WHERE at.estados_id_estados IN ($activo, $pendiente)
                   AND DATE_ADD(t.fecha_hora, INTERVAL t.minutos_turnos MINUTE) < '$ahora'
+                  AND NOT (
+                        at.estados_id_estados = $activo
+                        AND COALESCE(ci.asistencia_paciente, 0) = 1
+                        AND COALESCE(ci.asistencia_doctor, 0) = 1
+                  )
             ");
 
             if (empty($vencidos)) {

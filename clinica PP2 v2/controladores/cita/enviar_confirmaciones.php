@@ -1,20 +1,19 @@
 <?php
-/**
- * AVISO DIARIO DE CONFIRMACIÓN DE ASISTENCIA
- *
- * Se ejecuta por consola (Programador de tareas de Windows / cron),
- * por ejemplo una vez por hora durante el horario de atención.
- *
- *   - Crea la fila de "confirmacion" de cada turno ACTIVO de hoy que
- *     todavía no la tiene (y que aún no pasó).
- *   - Avisa al paciente (un aviso por turno) y al doctor (un único aviso
- *     resumen por doctor).
- *
- * Es idempotente: solo procesa los turnos sin fila de confirmación,
- * así que se puede ejecutar todas las veces que haga falta sin duplicar avisos.
- *
- * Ejemplo (XAMPP en Windows):
- *   C:\xampp\php\php.exe C:\xampp\htdocs\carpeta-limpia\clinica PP2 v2\controladores\cita\enviar_confirmaciones.php
+/*
+ AVISO DE CONFIRMACIÓN DE ASISTENCIA
+ 
+ Se ejecuta por consola (Programador de tareas de Windows / cron),
+ por ejemplo una vez por hora.
+
+   - Crea la fila de "confirmacion" de cada turno ACTIVO que comienza
+     dentro de las próximas HORAS_ANTICIPACION_CONFIRMACION horas y que
+     todavía no la tiene (la ventana de confirmación ya está abierta).
+   - Avisa al paciente (un aviso por turno) y al doctor (un único aviso
+     resumen por doctor).
+
+    Es idempotente: solo procesa los turnos sin fila de confirmación,
+    así que se puede ejecutar todas las veces que haga falta sin duplicar avisos.
+   C:\xampp\php\php.exe C:\xampp\htdocs\TU_PROYECTO\controladores\cita\enviar_confirmaciones.php
  */
 
 if (php_sapi_name() !== 'cli') {
@@ -26,6 +25,7 @@ date_default_timezone_set('America/Argentina/Buenos_Aires');
 
 require_once __DIR__ . "/../../modelos/confirmacion.php";
 require_once __DIR__ . "/../../modelos/notificacion.php";
+require_once __DIR__ . "/../../config/citas.php";
 
 // Páginas a las que llevan las notificaciones (ajustar al nombre real de cada página)
 const URL_NOTIF_PACIENTE = 'index.php?page=miperfil_paciente';
@@ -34,12 +34,13 @@ const URL_NOTIF_DOCTOR   = 'index.php?page=historial_citas';
 $confirmacion = new Confirmacion();
 $notificacion = new Notificacion();
 
-$turnos = $confirmacion->listarTurnosDelDiaSinConfirmacion();
+$turnos = $confirmacion->listarTurnosDelDiaSinConfirmacion(HORAS_ANTICIPACION_CONFIRMACION);
 
 $creadas = 0;
 $resumenDoctores = [];
 
 foreach ($turnos as $t) {
+
     $id_confirmacion = $confirmacion->crearParaAgendaTurno(
         $t['id_agenda_turno']
     );
@@ -53,13 +54,14 @@ foreach ($turnos as $t) {
     $creadas++;
 
     $hora = date('H:i', strtotime($t['fecha_hora']));
+    $fecha = date('d/m', strtotime($t['fecha_hora']));
 
     // Aviso al paciente
     $notificacion->crearYNotificar(
         $t['paciente_usuario_id'],
         'Confirmá tu asistencia',
-        'Hoy a las ' . $hora . ' tenés turno con el Dr. ' .
-            trim($t['doctor_apellido']) . '. Confirmá si vas a asistir.',
+        'El ' . $fecha . ' a las ' . $hora . ' tenés turno con el Dr. ' .
+            trim($t['doctor_apellido']) . '. Ya podés confirmar si vas a asistir desde tu perfil.',
         'confirmacion_turno',
         URL_NOTIF_PACIENTE
     );
@@ -78,12 +80,12 @@ foreach ($turnos as $t) {
 foreach ($resumenDoctores as $idUsuarioDoctor => $cantidad) {
 
     $mensaje = ($cantidad === 1)
-        ? 'Tenés 1 turno para confirmar hoy.'
-        : 'Tenés ' . $cantidad . ' turnos para confirmar hoy.';
+        ? 'Tenés 1 turno próximo para confirmar.'
+        : 'Tenés ' . $cantidad . ' turnos próximos para confirmar.';
 
     $notificacion->crearYNotificar(
         $idUsuarioDoctor,
-        'Confirmá tu asistencia de hoy',
+        'Confirmá tu asistencia a los próximos turnos',
         $mensaje,
         'confirmacion_turno',
         URL_NOTIF_DOCTOR

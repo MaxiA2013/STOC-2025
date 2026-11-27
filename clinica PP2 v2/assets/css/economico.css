@@ -1,0 +1,923 @@
+
+/* =========================================================
+   MODULO ECONOMICO
+   Estilos principales
+========================================================= */
+
+.economico-container {
+    --eco-primary: #000967;
+    --eco-blue: #024296;
+    --eco-accent: #007DC6;
+    --eco-muted: #8999AE;
+    --eco-light-blue: #AFCEDF;
+    --eco-bg: #f6f8fb;
+    --eco-border: #e8edf4;
+    --eco-text: #26354d;
+    --eco-green: #198754;
+    --eco-red: #dc3545;
+    --eco-yellow: #f0ad4e;
+
+    width: 100%;
+    padding: 22px;
+    background: var(--eco-bg);
+    color: var(--eco-text);
+    font-family: inherit;
+}
+
+/* ENCABEZADO */
+
+.economico-container .eco-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.economico-container .eco-header-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.economico-container .eco-header-icon {
+    width: 55px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--eco-primary), var(--eco-blue));
+    color: white;
+    border-radius: 15px;
+    font-size: 22px;
+    box-shadow: 0 5px 15px rgba(0, 9, 103, .15);
+}
+
+.economico-container .eco-header h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--eco-primary);
+}
+
+.economico-container .eco-header p {
+    margin: 5px 0 0;
+    color: var(--eco-muted);
+    font-size: 13px;
+}
+
+.economico-container .eco-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.economico-container .eco-periodo {
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--eco-border);
+    border-radius: 9px;
+    background: white;
+    color: var(--eco-text);
+    font-size: 13px;
+    outline: none;
+}
+
+/* BOTONES */
+
+.economico-container .eco-btn-primary {
+    border: 0;
+    border-radius: 9px;
+    background: var(--eco-primary);
+    color: #fff;
+    padding: 11px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.economico-container .eco-btn-primary:hover {
+    background: var(--eco-blue);
+    transform: translateY(-1px);
+}
+
+.economico-container .eco-btn-primary i {
+    margin-right: 7px;
+}
+
+.economico-container .eco-btn-light {
+    border: 1px solid var(--eco-border);
+    background: #fff;
+    color: var(--eco-blue);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.economico-container .eco-btn-light:hover {
+    background: #f1f6fc;
+}
+
+.economico-container .eco-link-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 0;
+    background: none;
+    color: var(--eco-accent);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 10px 0 0;
+}
+
+/* NAVEGACION */
+
+.economico-container .eco-nav-container {
+    width: 100%;
+    overflow-x: auto;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--eco-border);
+}
+
+.economico-container .eco-nav {
+    display: flex;
+    gap: 5px;
+    width: max-content;
+    min-width: 100%;
+}
+
+.economico-container .eco-nav-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    padding: 13px 17px;
+    color: #718096;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.economico-container .eco-nav-item:hover {
+    color: var(--eco-blue);
+    background: #edf4fb;
+}
+
+.economico-container .eco-nav-item.active {
+    color: var(--eco-primary);
+    border-bottom-color: var(--eco-accent);
+}
+
+.economico-container .eco-nav-item i {
+    font-size: 14px;
+}
+
+/* SECCIONES */
+
+.economico-container .eco-seccion {
+    display: none;
+}
+
+.economico-container .eco-seccion.active {
+    display: block;
+    animation: ecoFade .25s ease;
+}
+
+@keyframes ecoFade {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* KPI */
+
+.economico-container .eco-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.economico-container .eco-kpi-card {
+    background: #fff;
+    border: 1px solid var(--eco-border);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 3px 12px rgba(30, 55, 90, .035);
+    min-width: 0;
+    transition: .2s ease;
+}
+
+.economico-container .eco-kpi-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 20px rgba(30, 55, 90, .08);
+}
+
+.economico-container .eco-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.economico-container .eco-kpi-label {
+    color: var(--eco-muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.economico-container .eco-kpi-icon {
+    width: 37px;
+    height: 37px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #edf5ff;
+    color: var(--eco-blue);
+    font-size: 15px;
+}
+
+.economico-container .eco-kpi-card h3 {
+    margin: 18px 0 12px;
+    font-size: clamp(20px, 2vw, 27px);
+    font-weight: 700;
+    color: var(--eco-primary);
+    letter-spacing: -.5px;
+}
+
+.economico-container .eco-kpi-footer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    color: var(--eco-muted);
+    font-size: 11px;
+}
+
+.economico-container .eco-kpi-trend {
+    font-weight: 700;
+}
+
+.economico-container .eco-kpi-trend.positive {
+    color: var(--eco-green);
+}
+
+.economico-container .eco-kpi-warning {
+    color: #c18423;
+    font-weight: 600;
+}
+
+.economico-container .eco-kpi-neutral {
+    color: var(--eco-blue);
+    font-weight: 600;
+}
+
+/* DASHBOARD */
+
+.economico-container .eco-dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr);
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.economico-container .eco-card {
+    background: #fff;
+    border: 1px solid var(--eco-border);
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 3px 12px rgba(30, 55, 90, .035);
+    margin-bottom: 22px;
+}
+
+.economico-container .eco-dashboard-grid .eco-card {
+    margin-bottom: 0;
+}
+
+.economico-container .eco-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.economico-container .eco-card-header h4 {
+    color: var(--eco-primary);
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.economico-container .eco-card-header p {
+    margin: 5px 0 0;
+    color: var(--eco-muted);
+    font-size: 12px;
+}
+
+/* GRAFICO */
+
+.economico-container .eco-chart-legend {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.economico-container .eco-chart-legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #718096;
+}
+
+.economico-container .eco-chart-legend i {
+    width: 9px;
+    height: 9px;
+    display: inline-block;
+    border-radius: 3px;
+}
+
+.economico-container .legend-ingresos {
+    background: var(--eco-accent);
+}
+
+.economico-container .legend-gastos {
+    background: #a8b6c9;
+}
+
+.economico-container .eco-chart-area {
+    display: flex;
+    gap: 10px;
+    height: 245px;
+    padding-top: 5px;
+}
+
+.economico-container .eco-chart-y {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #9aa8b8;
+    font-size: 10px;
+    padding-bottom: 23px;
+}
+
+.economico-container .eco-chart {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+.economico-container .eco-chart-gridlines {
+    position: absolute;
+    inset: 0 0 24px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.economico-container .eco-chart-gridlines span {
+    width: 100%;
+    border-top: 1px dashed #e8edf4;
+}
+
+.economico-container .eco-chart-svg {
+    position: absolute;
+    inset: 0 0 22px 0;
+    width: 100%;
+    height: calc(100% - 22px);
+    overflow: visible;
+}
+
+.economico-container .eco-line-ingresos,
+.economico-container .eco-line-gastos {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.economico-container .eco-line-ingresos {
+    stroke: var(--eco-accent);
+}
+
+.economico-container .eco-line-gastos {
+    stroke: #a8b6c9;
+}
+
+.economico-container .eco-dot-ingresos {
+    fill: var(--eco-accent);
+}
+
+.economico-container .eco-dot-gastos {
+    fill: #a8b6c9;
+}
+
+.economico-container .eco-chart-x {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    color: #9aa8b8;
+    font-size: 10px;
+}
+
+/* MEDIOS DE PAGO */
+
+.economico-container .eco-payment-total {
+    color: var(--eco-primary);
+    font-size: 25px;
+    font-weight: 700;
+    margin: 4px 0 22px;
+}
+
+.economico-container .eco-payment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+}
+
+.economico-container .eco-payment-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 9px;
+    font-size: 12px;
+    color: #63748a;
+}
+
+.economico-container .eco-payment-info strong {
+    margin-left: auto;
+    color: var(--eco-text);
+    font-size: 12px;
+}
+
+.economico-container .eco-payment-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.economico-container .eco-payment-dot.mp,
+.economico-container .eco-payment-progress .mp {
+    background: #009ee3;
+}
+
+.economico-container .eco-payment-dot.transfer,
+.economico-container .eco-payment-progress .transfer {
+    background: #4d7ee8;
+}
+
+.economico-container .eco-payment-dot.efectivo,
+.economico-container .eco-payment-progress .efectivo {
+    background: #25a879;
+}
+
+.economico-container .eco-payment-progress {
+    width: 100%;
+    height: 7px;
+    background: #edf1f6;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.economico-container .eco-payment-progress div {
+    height: 100%;
+    border-radius: 10px;
+}
+
+/* TABLAS */
+
+.economico-container .eco-table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.economico-container .eco-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.economico-container .eco-table thead th {
+    background: #f8fafd;
+    color: #78889e;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+    padding: 13px 12px;
+    border-bottom: 1px solid var(--eco-border);
+}
+
+.economico-container .eco-table tbody td {
+    padding: 14px 12px;
+    font-size: 12px;
+    color: #56667d;
+    border-bottom: 1px solid #f0f3f7;
+    vertical-align: middle;
+}
+
+.economico-container .eco-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.economico-container .eco-table tbody tr:hover {
+    background: #fbfdff;
+}
+
+.economico-container .eco-table td.text-end,
+.economico-container .eco-table th.text-end {
+    text-align: right;
+}
+
+.economico-container .eco-text-income {
+    color: var(--eco-green) !important;
+    font-weight: 700;
+}
+
+.economico-container .eco-text-expense {
+    color: var(--eco-red) !important;
+    font-weight: 700;
+}
+
+/* DOCTORES */
+
+.economico-container .eco-doctor-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.economico-container .eco-doctor-name strong {
+    color: #43536b;
+    font-weight: 600;
+}
+
+.economico-container .eco-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #edf5ff;
+    color: var(--eco-blue);
+}
+
+.economico-container .eco-participacion {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.economico-container .eco-participacion-bar {
+    width: 70px;
+    height: 6px;
+    background: #e9eff6;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.economico-container .eco-participacion-bar span {
+    display: block;
+    height: 100%;
+    background: var(--eco-accent);
+    border-radius: 10px;
+}
+
+.economico-container .eco-participacion small {
+    color: #74849a;
+    font-size: 10px;
+}
+
+/* MOVIMIENTOS */
+
+.economico-container .eco-movimiento-tipo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.economico-container .eco-movimiento-tipo strong {
+    display: block;
+    color: #45556d;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.economico-container .eco-movimiento-tipo small {
+    display: block;
+    margin-top: 3px;
+    color: #99a6b7;
+    font-size: 10px;
+}
+
+.economico-container .eco-movimiento-icon {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.economico-container .eco-movimiento-icon.ingreso {
+    background: #eaf8f0;
+    color: var(--eco-green);
+}
+
+.economico-container .eco-movimiento-icon.gasto {
+    background: #fff0f1;
+    color: var(--eco-red);
+}
+
+.economico-container .eco-movimiento-icon.pendiente {
+    background: #fff8e8;
+    color: #c18423;
+}
+
+/* BADGES */
+
+.economico-container .eco-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.economico-container .eco-badge.success {
+    background: #e8f7ef;
+    color: #198754;
+}
+
+.economico-container .eco-badge.warning {
+    background: #fff5df;
+    color: #bb852b;
+}
+
+.economico-container .eco-badge.neutral {
+    background: #edf1f6;
+    color: #75849a;
+}
+
+/* ACCIONES RAPIDAS */
+
+.economico-container .eco-acciones-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 22px;
+}
+
+.economico-container .eco-action-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 18px;
+    background: white;
+    border: 1px solid var(--eco-border);
+    border-radius: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.economico-container .eco-action-card:hover {
+    border-color: var(--eco-light-blue);
+    box-shadow: 0 5px 18px rgba(30, 55, 90, .07);
+    transform: translateY(-2px);
+}
+
+.economico-container .eco-action-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    font-size: 16px;
+}
+
+.economico-container .eco-action-icon.expense {
+    background: #fff0f1;
+    color: #dc3545;
+}
+
+.economico-container .eco-action-icon.invoice {
+    background: #edf5ff;
+    color: #024296;
+}
+
+.economico-container .eco-action-icon.payment {
+    background: #eaf8f0;
+    color: #198754;
+}
+
+.economico-container .eco-action-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.economico-container .eco-action-content strong {
+    display: block;
+    color: #3c4d66;
+    font-size: 13px;
+}
+
+.economico-container .eco-action-content small {
+    display: block;
+    color: #91a0b3;
+    margin-top: 5px;
+    font-size: 11px;
+}
+
+.economico-container .eco-action-arrow {
+    color: #a2afbf;
+    font-size: 12px;
+}
+
+/* SECCIONES SECUNDARIAS */
+
+.economico-container .eco-placeholder-card {
+    min-height: 320px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 35px;
+}
+
+.economico-container .eco-placeholder-card > i {
+    width: 65px;
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #edf5ff;
+    border-radius: 18px;
+    color: var(--eco-blue);
+    font-size: 24px;
+    margin-bottom: 18px;
+}
+
+.economico-container .eco-placeholder-card h3 {
+    color: var(--eco-primary);
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.economico-container .eco-placeholder-card p {
+    max-width: 500px;
+    color: var(--eco-muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+/* TOAST */
+
+.economico-container ~ .eco-toast,
+.eco-toast {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff;
+    color: #40536b;
+    border: 1px solid #e7edf5;
+    border-left: 4px solid var(--eco-accent);
+    border-radius: 10px;
+    padding: 14px 18px;
+    box-shadow: 0 10px 35px rgba(20, 40, 80, .15);
+    font-size: 13px;
+    opacity: 0;
+    transform: translateY(15px);
+    pointer-events: none;
+    transition: .25s;
+}
+
+.eco-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.eco-toast i {
+    color: var(--eco-accent);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1200px) {
+    .economico-container .eco-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .economico-container .eco-dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .economico-container {
+        padding: 14px;
+    }
+
+    .economico-container .eco-header {
+        align-items: flex-start;
+    }
+
+    .economico-container .eco-header h2 {
+        font-size: 20px;
+    }
+
+    .economico-container .eco-header-actions {
+        width: 100%;
+    }
+
+    .economico-container .eco-periodo {
+        flex: 1;
+    }
+
+    .economico-container .eco-nav-item {
+        padding: 12px;
+        font-size: 12px;
+    }
+
+    .economico-container .eco-card {
+        padding: 16px;
+    }
+
+    .economico-container .eco-acciones-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .economico-container .eco-chart-card {
+        min-height: 310px;
+    }
+}
+
+@media (max-width: 480px) {
+    .economico-container .eco-kpi-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .economico-container .eco-kpi-card {
+        padding: 16px;
+    }
+
+    .economico-container .eco-kpi-card h3 {
+        font-size: 22px;
+    }
+
+    .economico-container .eco-header-icon {
+        width: 45px;
+        height: 45px;
+        font-size: 18px;
+    }
+
+    .economico-container .eco-header-actions .eco-btn-primary {
+        padding: 10px;
+    }
+
+    .economico-container .eco-chart-area {
+        height: 210px;
+    }
+
+    .economico-container .eco-chart-legend {
+        width: 100%;
+    }
+
+    .economico-container .eco-card-header {
+        align-items: flex-start;
+    }
+}

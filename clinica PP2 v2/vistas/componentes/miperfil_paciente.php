@@ -758,26 +758,41 @@ if ($eventosCalendarioJson === false) {
 
                             <!-- Botones -->
                             <?php $estadoTurnoId = intval($t['estados_id_estados'] ?? 0); ?>
-                                                        <?php
-                            $inicioTurno = strtotime($t['fecha_hora']);
-                            $esHoyTurno = date('Y-m-d', $inicioTurno) === date('Y-m-d');
-                            $esTurnoActivo = ($estadoTurnoId === 1);
 
-                            // 1) CONFIRMACIÓN ("voy a asistir"): se habilita cuando el aviso del día creó la fila
-                            $puedeResponderAsistencia = $esHoyTurno && $esTurnoActivo && !empty($t['id_confirmacion']);
-                            $respuestaAsistencia = $t['confirmacion_paciente'] ?? null;
+                            <?php
+                            $inicioTurno = strtotime($t['fecha_hora']);
+                            $finTurno = $inicioTurno + (intval($t['minutos_turnos'] ?? 30) * 60);
+                            $ahoraTurno = time();
+
+                            $esTurnoActivo = ($estadoTurnoId === 1);
+                            $esHoyTurno = date('Y-m-d', $inicioTurno) === date('Y-m-d');
+                            $turnoAbierto = $esTurnoActivo && $ahoraTurno < $finTurno;
+
+                            $doctorTurno = trim($t['doctor_nombre'] ?? 'Profesional');
+
+                            // PASO 1: CONFIRMACIÓN ("voy a asistir")
+                            // Se habilita desde HORAS_ANTICIPACION_CONFIRMACION horas antes y hasta que comienza el turno.
+                            $respuestaAsistencia = $t['confirmacion_paciente'] ?? null;   // null / 0 / 1
+                            $confirmacionDesde = $inicioTurno - (HORAS_ANTICIPACION_CONFIRMACION * 3600);
+                            $confirmacionAbierta = $turnoAbierto && $ahoraTurno >= $confirmacionDesde && $ahoraTurno < $inicioTurno;
+                            $confirmacionPendiente = $turnoAbierto && $ahoraTurno < $confirmacionDesde;
 
                             // Una respuesta ya dada se puede cambiar hasta cierto tiempo antes del turno
                             $limiteCambio = $inicioTurno - (MINUTOS_LIMITE_CAMBIO_CONFIRMACION * 60);
-                            $puedeCambiarRespuesta = (time() <= $limiteCambio);
+                            $puedeCambiarRespuesta = ($ahoraTurno <= $limiteCambio);
 
-                            // 2) PRESENCIA ("estoy en la cita"): desde unos minutos antes del turno
-                            $asistenciaPaciente = $t['asistencia_paciente'] ?? null;
-                            $ventanaPresenciaAbierta = (time() >= ($inicioTurno - (MINUTOS_ANTICIPACION_ASISTENCIA * 60)));
-                            $puedeMarcarPresente = $esHoyTurno && $esTurnoActivo && $asistenciaPaciente === null && $ventanaPresenciaAbierta;
+                            // PASO 2: ASISTENCIA ("estoy en el consultorio"): solo después de confirmar
+                            $asistenciaPaciente = $t['asistencia_paciente'] ?? null;      // null / 0 / 1
+                            $presenciaDesde = $inicioTurno - (MINUTOS_ANTICIPACION_ASISTENCIA * 60);
+                            $presenciaAbierta = $esHoyTurno && $ahoraTurno >= $presenciaDesde;
+
+                            $ayudaAsistencia =
+                                'Confirmar: avisás con anticipación si vas a ir (desde ' . HORAS_ANTICIPACION_CONFIRMACION .
+                                ' h antes del turno). Asistencia: registrás que ya estás en el consultorio (desde ' .
+                                MINUTOS_ANTICIPACION_ASISTENCIA . ' min antes). Son dos pasos distintos.';
                             ?>
 
-                            <?php if ($puedeResponderAsistencia): ?>
+                            <?php if ($turnoAbierto): ?>
 
                                 <?php if ($respuestaAsistencia !== null): ?>
                                     <span class="estado-turno <?= intval($respuestaAsistencia) === 1 ? 'estado-confirmado' : 'estado-cancelado' ?>">
@@ -785,19 +800,77 @@ if ($eventosCalendarioJson === false) {
                                     </span>
                                 <?php endif; ?>
 
-                                <?php if ($respuestaAsistencia === null || $puedeCambiarRespuesta): ?>
+                                <?php if ($confirmacionAbierta && ($respuestaAsistencia === null || $puedeCambiarRespuesta)): ?>
+
                                     <button
                                         type="button"
                                         class="btn btn-sm <?= $respuestaAsistencia === null ? 'btn-outline-success' : 'btn-outline-secondary' ?> btn-asistencia-turno"
                                         data-id-agenda-turno="<?= intval($t['id_agenda_turno']) ?>"
+                                        data-fecha="<?= htmlspecialchars(date('d/m', $inicioTurno)) ?>"
                                         data-hora="<?= htmlspecialchars(date('H:i', $inicioTurno)) ?>"
-                                        data-doctor="<?= htmlspecialchars(trim($t['doctor_nombre'] ?? 'Profesional')) ?>"
+                                        data-doctor="<?= htmlspecialchars($doctorTurno) ?>"
                                         data-respuesta="<?= $respuestaAsistencia === null ? '' : intval($respuestaAsistencia) ?>"
                                         data-limite="<?= htmlspecialchars(date('H:i', $limiteCambio)) ?>"
+                                        data-minutos-asistencia="<?= (int)MINUTOS_ANTICIPACION_ASISTENCIA ?>"
                                         title="<?= $respuestaAsistencia === null ? 'Confirmar asistencia' : 'Cambiar respuesta' ?>">
                                         <i class="bi <?= $respuestaAsistencia === null ? 'bi-person-check' : 'bi-arrow-repeat' ?>"></i>
-                                        <?= $respuestaAsistencia === null ? 'Confirmar asistencia' : 'Cambiar respuesta' ?>
+                                        <?= $respuestaAsistencia === null ? 'Confirmar' : 'Cambiar respuesta' ?>
                                     </button>
+
+                                <?php elseif ($confirmacionPendiente): ?>
+
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-secondary bloqueado btn-turno-bloqueado"
+                                        data-mensaje="<?= htmlspecialchars(
+                                                            'La confirmación se habilita el ' . date('d/m', $confirmacionDesde) .
+                                                                ' a las ' . date('H:i', $confirmacionDesde) .
+                                                                ' (' . HORAS_ANTICIPACION_CONFIRMACION . ' h antes de tu turno).'
+                                                        ) ?>"
+                                        title="Todavía no disponible">
+                                        <i class="bi bi-lock"></i> Confirmar asistencia
+                                    </button>
+
+                                <?php endif; ?>
+
+                                <?php if ($asistenciaPaciente === null && $respuestaAsistencia !== null && intval($respuestaAsistencia) === 1): ?>
+
+                                    <?php if ($presenciaAbierta): ?>
+
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-success btn-presente-turno"
+                                            data-id-agenda-turno="<?= intval($t['id_agenda_turno']) ?>"
+                                            data-hora="<?= htmlspecialchars(date('H:i', $inicioTurno)) ?>"
+                                            data-doctor="<?= htmlspecialchars($doctorTurno) ?>"
+                                            title="Registrar que ya estás en el consultorio">
+                                            <i class="bi bi-geo-alt-fill"></i>
+                                            Estoy presente
+                                        </button>
+
+                                    <?php else: ?>
+
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-success bloqueado btn-turno-bloqueado"
+                                            data-mensaje="<?= htmlspecialchars(
+                                                                'La asistencia se habilita el ' . date('d/m', $presenciaDesde) .
+                                                                    ' a las ' . date('H:i', $presenciaDesde) .
+                                                                    ' (' . MINUTOS_ANTICIPACION_ASISTENCIA . ' min antes de tu turno).'
+                                                            ) ?>"
+                                            title="Todavía no disponible">
+                                            <i class="bi bi-lock"></i> Estoy presente
+                                        </button>
+
+                                    <?php endif; ?>
+
+                                <?php endif; ?>
+
+                                <?php if ($confirmacionAbierta || $confirmacionPendiente || $respuestaAsistencia !== null): ?>
+                                    <span class="aviso-asistencia" data-bs-toggle="tooltip" data-bs-placement="top"
+                                        title="<?= htmlspecialchars($ayudaAsistencia) ?>">
+                                        <i class="bi bi-exclamation-triangle-fill"></i>
+                                    </span>
                                 <?php endif; ?>
 
                             <?php endif; ?>
@@ -808,20 +881,9 @@ if ($eventosCalendarioJson === false) {
                                     <?= intval($asistenciaPaciente) === 1 ? 'Presente' : 'Ausente' ?>
                                 </span>
 
-                            <?php elseif ($puedeMarcarPresente): ?>
-
-                                <button
-                                    type="button"
-                                    class="btn btn-sm btn-success btn-presente-turno"
-                                    data-id-agenda-turno="<?= intval($t['id_agenda_turno']) ?>"
-                                    data-hora="<?= htmlspecialchars(date('H:i', $inicioTurno)) ?>"
-                                    data-doctor="<?= htmlspecialchars(trim($t['doctor_nombre'] ?? 'Profesional')) ?>"
-                                    title="Registrar que estás presente en la cita">
-                                    <i class="bi bi-geo-alt-fill"></i>
-                                    Estoy presente
-                                </button>
-
                             <?php endif; ?>
+
+
 
                             <?php if ($estadoTurnoId === 1): ?>
                                 <button
@@ -1774,7 +1836,7 @@ if ($eventosCalendarioJson === false) {
         }
 
 
-                // ========================================================
+        // ========================================================
         // COBERTURA / OBRA SOCIAL
         // ========================================================
 
@@ -2461,7 +2523,7 @@ if (document.readyState === 'loading') {
         }
     );
 
-            /*  ASISTENCIA DEL PACIENTE: CONFIRMACIÓN ("voy a asistir") Y PRESENCIA ("estoy presente") */
+    /*  ASISTENCIA DEL PACIENTE: CONFIRMACIÓN ("voy a asistir") Y ASISTENCIA ("estoy en el consultorio") */
 
     // Evita inyectar HTML con datos que vienen de los atributos del botón
     function escaparHtml(texto) {
@@ -2469,6 +2531,27 @@ if (document.readyState === 'loading') {
         d.textContent = texto;
         return d.innerHTML;
     }
+
+    // Caja amarilla de advertencia dentro de los cuadros de SweetAlert
+    function avisoAmarillo(htmlInterno) {
+        return '<div style="background:#fff8e1;border:1px solid #ffe08a;color:#7a5b00;' +
+            'border-radius:10px;padding:10px 12px;font-size:.85rem;text-align:left;margin-top:10px;">' +
+            '<i class="bi bi-exclamation-triangle-fill me-1"></i>' + htmlInterno + '</div>';
+    }
+
+    // Los avisos pequeños con el signo de advertencia (tooltips)
+    function iniciarTooltipsAsistencia() {
+
+        if (typeof bootstrap === 'undefined') {
+            return;
+        }
+
+        document.querySelectorAll('.aviso-asistencia[data-bs-toggle="tooltip"]').forEach(function(nodo) {
+            bootstrap.Tooltip.getOrCreateInstance(nodo);
+        });
+    }
+
+    iniciarTooltipsAsistencia();
 
     // Envía una acción a cita_controlador.php y recarga si salió bien
     function enviarAccionCita(parametros, mensajeExito) {
@@ -2506,6 +2589,18 @@ if (document.readyState === 'loading') {
         'click',
         function(e) {
 
+            // Botones todavía bloqueados: explican cuándo se habilitan
+            const btnBloqueado = e.target.closest('.btn-turno-bloqueado');
+
+            if (btnBloqueado) {
+                Swal.fire(
+                    'Todavía no disponible',
+                    btnBloqueado.dataset.mensaje || 'Este paso todavía no está disponible.',
+                    'info'
+                );
+                return;
+            }
+
             // 1) Confirmar (o cambiar) "voy a asistir"
             const btnConfirmar = e.target.closest('.btn-asistencia-turno');
 
@@ -2516,26 +2611,30 @@ if (document.readyState === 'loading') {
                 const esCambio = respuestaActual !== '';
 
                 let cabecera =
-                    '<p style="margin-bottom:12px;">Tu turno es hoy a las <strong>' +
+                    '<p style="margin-bottom:8px;">Tu turno es el <strong>' +
+                    escaparHtml(btnConfirmar.dataset.fecha) + '</strong> a las <strong>' +
                     escaparHtml(btnConfirmar.dataset.hora) + ' hs</strong> con el Dr. ' +
                     escaparHtml(btnConfirmar.dataset.doctor) + '.</p>';
 
                 if (esCambio) {
                     cabecera +=
-                        '<p style="margin-bottom:12px;">Tu respuesta actual: <strong>' +
+                        '<p style="margin-bottom:8px;">Tu respuesta actual: <strong>' +
                         (respuestaActual === '1' ? 'Vas a asistir' : 'No asistirás') +
                         '</strong>. Podés cambiarla hasta las ' +
                         escaparHtml(btnConfirmar.dataset.limite) + ' hs.</p>';
                 }
 
                 Swal.fire({
-                    title: esCambio ? 'Cambiar tu respuesta' : '¿Confirmás que asistirás?',
+                    title: esCambio ? 'Cambiar tu respuesta' : '¿Confirmás que vas a asistir?',
                     html: cabecera +
-                        '<div style="background:#fff8e1;border:1px solid #ffe08a;color:#7a5b00;' +
-                        'border-radius:10px;padding:10px 12px;font-size:.85rem;text-align:left;">' +
-                        '<i class="bi bi-exclamation-triangle-fill me-1"></i>' +
-                        'Si no vas a presentarte, todavía podés modificar tu turno desde esta misma página.' +
-                        '</div>',
+                        avisoAmarillo(
+                            '<strong>Esto es solo una confirmación.</strong> No registra que ya llegaste: ' +
+                            'el día del turno, desde ' + escaparHtml(btnConfirmar.dataset.minutosAsistencia) +
+                            ' minutos antes, vas a registrar tu asistencia con el botón «Estoy presente».'
+                        ) +
+                        avisoAmarillo(
+                            'Si no vas a presentarte, todavía podés modificar tu turno desde esta misma página.'
+                        ),
                     icon: 'question',
                     showDenyButton: true,
                     showCancelButton: true,
@@ -2550,7 +2649,7 @@ if (document.readyState === 'loading') {
                             action: 'confirmar',
                             id_agenda_turno: idAgendaTurno,
                             respuesta: 1
-                        }, 'Tu asistencia quedó confirmada.');
+                        }, 'Tu confirmación quedó registrada. Cuando llegues al consultorio, registrá tu asistencia.');
                     } else if (result.isDenied) {
                         enviarAccionCita({
                             action: 'confirmar',
@@ -2571,10 +2670,14 @@ if (document.readyState === 'loading') {
                 const idAgendaTurno = btnPresente.dataset.idAgendaTurno;
 
                 Swal.fire({
-                    title: '¿Ya estás en la cita?',
-                    html: '<p>Vas a registrar tu presencia en el turno de las <strong>' +
+                    title: '¿Ya estás en el consultorio?',
+                    html: '<p>Vas a registrar tu asistencia al turno de las <strong>' +
                         escaparHtml(btnPresente.dataset.hora) + ' hs</strong> con el Dr. ' +
-                        escaparHtml(btnPresente.dataset.doctor) + '.</p>',
+                        escaparHtml(btnPresente.dataset.doctor) + '.</p>' +
+                        avisoAmarillo(
+                            'Registrá tu asistencia solo cuando hayas llegado. ' +
+                            'Esto no reemplaza la confirmación del turno.'
+                        ),
                     icon: 'question',
                     showCancelButton: true,
                     confirmButtonText: 'Sí, estoy presente',
@@ -2587,7 +2690,7 @@ if (document.readyState === 'loading') {
                             action: 'asistencia',
                             id_agenda_turno: idAgendaTurno,
                             valor: 1
-                        }, 'Tu presencia quedó registrada.');
+                        }, 'Tu asistencia quedó registrada.');
                     }
                 });
             }

@@ -1105,3 +1105,19 @@
     font-size: .9rem;
     vertical-align: middle;
 }
+
+/* AVISO (TOOLTIP) ENTRE CONFIRMACIÓN Y ASISTENCIA
+   Va AL FINAL de miperfil_paciente.css*/
+
+.dashboard-paciente .aviso-asistencia {
+    display: inline-flex;
+    align-items: center;
+    color: #f0ad4e;
+    font-size: .95rem;
+    cursor: help;
+}
+
+.dashboard-paciente .btn.bloqueado {
+    opacity: .6;
+    cursor: not-allowed;
+}

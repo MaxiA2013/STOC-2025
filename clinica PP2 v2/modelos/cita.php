@@ -222,7 +222,7 @@ class Cita
 
     /**
      * Citas del doctor para la vista "Historial de citas":
-     * turnos asignados desde 30 días atrás, con paciente, cobertura,
+     * turnos asignados desde N días atrás (por defecto 90), con paciente, cobertura,
      * confirmación y asistencia.
      *
      * Para sumar DNI y teléfono del paciente agregar al SELECT
@@ -230,10 +230,12 @@ class Cita
      *     perp.dni AS paciente_dni,
      *     perp.telefono AS paciente_telefono,
      */
-    public function listarCitasDoctor($id_doctor)
+    public function listarCitasDoctor($id_doctor, $dias_atras = 90)
     {
         $con = new Conexion();
         $id_doctor = intval($id_doctor);
+
+        $dias_atras = max(1, intval($dias_atras));
 
         if ($id_doctor <= 0) {
             return [];
@@ -295,9 +297,267 @@ class Cita
 
                 WHERE a.doctor_id_doctor = $id_doctor
                   AND a.estados_id_estados <> 3
-                  AND t.fecha_hora >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+                  AND t.fecha_hora >= DATE_SUB(CURDATE(), INTERVAL $dias_atras DAY)
 
                 ORDER BY t.fecha_hora ASC";
+
+        return $con->consultarArray($sql);
+    }
+
+    // ==========================================
+    // ESTADO DEL TURNO ASIGNADO
+    // ==========================================
+
+    // Id de un estado a partir de su nombre (por ejemplo 'Finalizado'). false si no existe.
+    public function obtenerIdEstadoPorNombre($nombre)
+    {
+        $con = new Conexion();
+
+        $nombre = addslashes(trim((string) $nombre));
+
+        $sql = "SELECT id_estados FROM estados
+                WHERE tipo_estado = '$nombre'
+                LIMIT 1";
+
+        $res = $con->consultarArray($sql);
+
+        return isset($res[0]['id_estados'])
+            ? intval($res[0]['id_estados'])
+            : false;
+    }
+
+    // Cambiar el estado de un agenda_turno
+    public function cambiarEstadoAgendaTurno($id_agenda_turno, $id_estado)
+    {
+        $con = new Conexion();
+
+        $id_agenda_turno = intval($id_agenda_turno);
+        $id_estado = intval($id_estado);
+
+        $sql = "UPDATE agenda_turno
+                SET estados_id_estados = $id_estado
+                WHERE id_agenda_turno = $id_agenda_turno";
+
+        return $con->actualizar($sql);
+    }
+
+    // Liberar el turno: vuelve a quedar disponible y sin obra social
+    public function liberarTurno($id_turno)
+    {
+        $con = new Conexion();
+
+        $id_turno = intval($id_turno);
+
+        $sql = "UPDATE turno
+                SET disponible = 1,
+                    con_obra_social = 0,
+                    obra_social_id_obra_social = NULL
+                WHERE id_turnos = $id_turno";
+
+        return $con->actualizar($sql);
+    }
+
+    // ==========================================
+    // CANCELACIÓN Y REPROGRAMACIÓN
+    // ==========================================
+
+    // Cobertura (obra social) con la que se tomó un turno
+    public function obtenerCoberturaTurno($id_turno)
+    {
+        $con = new Conexion();
+        $id_turno = intval($id_turno);
+
+        $sql = "SELECT con_obra_social, obra_social_id_obra_social
+                FROM turno
+                WHERE id_turnos = $id_turno
+                LIMIT 1";
+
+        $res = $con->consultarArray($sql);
+        return $res[0] ?? null;
+    }
+
+    // Ocupar un turno (queda no disponible) con la cobertura indicada
+    public function ocuparTurno($id_turno, $con_obra_social, $obra_social_id)
+    {
+        $con = new Conexion();
+
+        $id_turno = intval($id_turno);
+        $obra_social_id = intval($obra_social_id);
+        $conObra = ($con_obra_social && $obra_social_id > 0) ? 1 : 0;
+        $obraSql = $conObra === 1 ? $obra_social_id : 'NULL';
+
+        $sql = "UPDATE turno
+                SET disponible = 0,
+                    con_obra_social = $conObra,
+                    obra_social_id_obra_social = $obraSql
+                WHERE id_turnos = $id_turno";
+
+        return $con->actualizar($sql);
+    }
+
+    // Bloquear un turno: no disponible y sin paciente (el doctor no puede atender ahí)
+    public function bloquearTurno($id_turno)
+    {
+        $con = new Conexion();
+
+        $id_turno = intval($id_turno);
+
+        $sql = "UPDATE turno
+                SET disponible = 0,
+                    con_obra_social = 0,
+                    obra_social_id_obra_social = NULL
+                WHERE id_turnos = $id_turno";
+
+        return $con->actualizar($sql);
+    }
+
+    /**
+     * Busca el turno de reemplazo para una cita que cancela el doctor:
+     * el turno disponible del MISMO doctor más cercano en fecha y con un
+     * horario parecido al original.
+     *
+     * - Solo turnos futuros, disponibles, sin asignación activa y de agendas abiertas.
+     * - Dentro de los próximos $dias días.
+     * - Con una diferencia de horario (dentro del día) de hasta $max_minutos.
+     * - Que no se superpongan con otro turno activo/pendiente del paciente.
+     * - Se ordenan por: (días de distancia * $penalizacion_dia) + minutos de diferencia de horario.
+     *
+     * Devuelve el turno elegido o null si no hay ninguno.
+     */
+    public function buscarTurnoReemplazo(
+        $id_doctor,
+        $id_paciente,
+        $fecha_original,
+        $id_turno_excluir,
+        $dias,
+        $max_minutos,
+        $penalizacion_dia
+    ) {
+        $con = new Conexion();
+
+        $id_doctor = intval($id_doctor);
+        $id_paciente = intval($id_paciente);
+        $id_turno_excluir = intval($id_turno_excluir);
+        $dias = max(1, intval($dias));
+        $max_segundos = max(0, intval($max_minutos)) * 60;
+        $penalizacion_dia = max(0, intval($penalizacion_dia));
+        $fecha = addslashes(trim((string) $fecha_original));
+
+        $sql = "SELECT
+                    t.id_turnos,
+                    t.fecha_hora,
+                    t.minutos_turnos,
+                    t.agenda_id_agenda
+                FROM turno t
+
+                INNER JOIN agenda a
+                    ON t.agenda_id_agenda = a.id_agenda
+
+                WHERE a.doctor_id_doctor = $id_doctor
+                  AND a.estados_id_estados <> 3
+                  AND t.disponible = 1
+                  AND t.id_turnos <> $id_turno_excluir
+                  AND t.fecha_hora > NOW()
+                  AND t.fecha_hora <= DATE_ADD(NOW(), INTERVAL $dias DAY)
+                  AND ABS(TIME_TO_SEC(TIME(t.fecha_hora)) - TIME_TO_SEC(TIME('$fecha'))) <= $max_segundos
+
+                  AND NOT EXISTS (
+                        SELECT 1
+                        FROM agenda_turno y
+                        WHERE y.turno_id_turnos = t.id_turnos
+                          AND y.estados_id_estados IN (1, 2)
+                  )
+
+                  AND NOT EXISTS (
+                        SELECT 1
+                        FROM agenda_turno x
+                        INNER JOIN turno tx
+                            ON x.turno_id_turnos = tx.id_turnos
+                        WHERE x.paciente_id_paciente = $id_paciente
+                          AND x.estados_id_estados IN (1, 2)
+                          AND tx.fecha_hora = t.fecha_hora
+                  )
+
+                ORDER BY
+                    (ABS(DATEDIFF(DATE(t.fecha_hora), DATE('$fecha'))) * $penalizacion_dia
+                     + ABS(TIME_TO_SEC(TIME(t.fecha_hora)) - TIME_TO_SEC(TIME('$fecha'))) / 60) ASC,
+                    t.fecha_hora ASC
+
+                LIMIT 1";
+
+        $res = $con->consultarArray($sql);
+        return $res[0] ?? null;
+    }
+
+    /**
+     * Citas del doctor que ya tuvieron la presencia de AMBOS registrada
+     * pero todavía no se finalizaron (siguen abiertas).
+     * Se usa para el aviso al cerrar sesión.
+     *
+     * $estados: ids de estado que se consideran "abiertos" (por defecto, Activo).
+     */
+    public function listarSinFinalizarDoctor($id_doctor, $estados = [1], $limite = 50)
+    {
+        $con = new Conexion();
+
+        $id_doctor = intval($id_doctor);
+        $limite = max(1, intval($limite));
+
+        $ids = [];
+
+        foreach ((array) $estados as $estado) {
+
+            if (intval($estado) > 0) {
+                $ids[] = intval($estado);
+            }
+        }
+
+        if ($id_doctor <= 0 || empty($ids)) {
+            return [];
+        }
+
+        $listaEstados = implode(',', $ids);
+
+        $sql = "SELECT
+                    at.id_agenda_turno,
+                    t.fecha_hora,
+                    perp.nombre AS paciente_nombre,
+                    perp.apellido AS paciente_apellido,
+                    ci.id_cita,
+                    fm.id_ficha_medica
+
+                FROM agenda_turno at
+
+                INNER JOIN turno t
+                    ON at.turno_id_turnos = t.id_turnos
+
+                INNER JOIN agenda a
+                    ON t.agenda_id_agenda = a.id_agenda
+
+                INNER JOIN paciente p
+                    ON at.paciente_id_paciente = p.id_paciente
+
+                INNER JOIN usuario up
+                    ON p.usuario_id_usuario = up.id_usuario
+
+                INNER JOIN persona perp
+                    ON up.persona_id_persona = perp.id_persona
+
+                INNER JOIN cita ci
+                    ON ci.agenda_turno_id_agenda_turno = at.id_agenda_turno
+
+                LEFT JOIN ficha_medica fm
+                    ON fm.cita_id_cita = ci.id_cita
+
+                WHERE a.doctor_id_doctor = $id_doctor
+                  AND a.estados_id_estados <> 3
+                  AND at.estados_id_estados IN ($listaEstados)
+                  AND ci.asistencia_paciente = 1
+                  AND ci.asistencia_doctor = 1
+
+                ORDER BY t.fecha_hora ASC
+
+                LIMIT $limite";
 
         return $con->consultarArray($sql);
     }

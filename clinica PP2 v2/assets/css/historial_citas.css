@@ -1,9 +1,3 @@
-/* ================================================================
-   HISTORIAL DE CITAS - DOCTOR
-   Mismo lenguaje visual que miperfil_paciente / miperfil_doctor.
-   Todo está acotado a .historial-doctor (y a los componentes
-   propios: offcanvas y modal) para no pisar otras vistas.
-================================================================ */
 
 .historial-doctor {
     --azul-oscuro: #000967;
@@ -21,9 +15,7 @@
     min-height: calc(100vh - 20px);
 }
 
-
-/* ---------------- ENCABEZADO ---------------- */
-
+/* ENCABEZADO */
 .historial-doctor .dashboard-header h1 {
     color: var(--azul-oscuro);
     font-weight: 700;
@@ -46,8 +38,7 @@
 }
 
 
-/* ---------------- CARDS ---------------- */
-
+/* CARDS */
 .historial-doctor .dashboard-card {
     background: #fff;
     border: 0;
@@ -80,8 +71,7 @@
 }
 
 
-/* ---------------- CALENDARIO ---------------- */
-
+/* CALENDARIO */
 .historial-doctor .calendario-body {
     padding: 1rem;
 }
@@ -208,8 +198,7 @@
 }
 
 
-/* ---------------- LEYENDA ---------------- */
-
+/* LEYENDA */
 .historial-doctor .calendario-leyenda {
     display: flex;
     align-items: center;
@@ -241,8 +230,7 @@
 .historial-doctor .dot-finalizado { background: var(--c-finalizado); }
 
 
-/* ---------------- COLUMNA DE CITAS ---------------- */
-
+/* COLUMNA DE CITAS */
 .historial-doctor .citas-card {
     display: flex;
     flex-direction: column;
@@ -458,10 +446,7 @@
 }
 
 
-/* ================================================================
-   OFFCANVAS FICHA MÉDICA (2/4 de la pantalla)
-================================================================ */
-
+/* OFFCANVAS FICHA MÉDICA */
 .offcanvas-ficha {
     width: 50vw !important;
     min-width: 420px;
@@ -706,10 +691,7 @@
 }
 
 
-/* ================================================================
-   MODAL VER TURNO
-================================================================ */
-
+/* MODAL VER TURNO */
 .modal-cita {
     border: 0;
     border-radius: 24px;
@@ -823,10 +805,7 @@
 }
 
 
-/* ================================================================
-   RESPONSIVE
-================================================================ */
-
+/* RESPONSIVE */
 @media (max-width: 1199.98px) {
 
     #calendarioDoctor {
@@ -878,10 +857,7 @@
 }
 
 
-/* ================================================================
-   BUSCADOR DE PACIENTES
-================================================================ */
-
+/* BUSCADOR DE PACIENTES */
 .historial-doctor .buscador-pacientes {
     position: relative;
 }
@@ -1018,10 +994,7 @@
 }
 
 
-/* ================================================================
-   SEGUIMIENTO DE LA CITA (confirmación y asistencia)
-================================================================ */
-
+/* SEGUIMIENTO DE LA CITA (confirmación y asistencia) */
 .historial-doctor .cita-seguimiento {
     margin-top: 9px;
     padding: 8px 10px;
@@ -1143,10 +1116,7 @@
 }
 
 
-/* ================================================================
-   FICHA MÉDICA: FORMULARIO
-================================================================ */
-
+/* FICHA MÉDICA: FORMULARIO */
 .offcanvas-ficha .ficha-label {
     display: block;
     margin-bottom: .3rem;
@@ -1198,10 +1168,7 @@
 }
 
 
-/* ================================================================
-   PASOS DE SEGUIMIENTO: botón de ancho completo
-================================================================ */
-
+/* PASOS DE SEGUIMIENTO: botón de ancho completo */
 .historial-doctor .cita-paso {
     flex-wrap: wrap;
 }
@@ -1210,10 +1177,7 @@
     flex: 1 1 100%;
 }
 
-/* ================================================================
-   FICHA MÉDICA: INTERRUPTOR DE SIGNOS VITALES
-================================================================ */
-
+/* FICHA MÉDICA: INTERRUPTOR DE SIGNOS VITALES */
 .offcanvas-ficha .ficha-switch-label {
     color: #4f5d73;
     font-size: .78rem;
@@ -1230,10 +1194,7 @@
     box-shadow: 0 0 0 3px rgba(0, 125, 198, .10);
 }
 
-/* ================================================================
-   FICHA MÉDICA: CONSULTAS ANTERIORES
-================================================================ */
-
+/* FICHA MÉDICA: CONSULTAS ANTERIORES */
 .ficha-timeline-texto {
     white-space: pre-line;
     word-break: break-word;
@@ -1242,4 +1203,468 @@
 .ficha-timeline-texto strong {
     color: #26364a;
     font-weight: 700;
+}
+
+/*CALENDARIO MEDIANO*/
+#calendarioDoctor {
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+}
+
+#calendarioDoctor .fc {
+    font-family: inherit;
+    font-size: .78rem;
+    color: #303744;
+}
+
+#calendarioDoctor .fc-toolbar {
+    margin-bottom: 1rem;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+#calendarioDoctor .fc-toolbar-title {
+    color: #000967;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+#calendarioDoctor .fc-button {
+    background: #f4f7fa;
+    border: 1px solid #e4eaf0;
+    color: #024296;
+    border-radius: 9px;
+    box-shadow: none;
+    font-size: .72rem;
+    font-weight: 600;
+    transition: all .2s ease;
+}
+
+#calendarioDoctor .fc-button:hover {
+    background: #eaf3f8;
+    border-color: #cddfe9;
+    color: #000967;
+}
+
+#calendarioDoctor .fc-button-primary:not(:disabled).fc-button-active {
+    background: #000967;
+    border-color: #000967;
+    color: #fff;
+}
+
+#calendarioDoctor .fc-col-header-cell {
+    background: #f8fafc;
+    border-color: #edf0f4;
+}
+
+#calendarioDoctor .fc-col-header-cell-cushion {
+    color: #8999AE;
+    font-size: .67rem;
+    text-transform: uppercase;
+    font-weight: 700;
+    padding: 8px 4px;
+    text-decoration: none;
+}
+
+#calendarioDoctor .fc-daygrid-day {
+    border-color: #edf0f4;
+    transition: background .2s ease;
+}
+
+#calendarioDoctor .fc-daygrid-day:hover {
+    background: #fafcfe;
+}
+
+#calendarioDoctor .fc-daygrid-day-number {
+    color: #59697c;
+    font-size: .72rem;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 7px;
+}
+
+#calendarioDoctor .fc-day-today {
+    background: rgba(0, 125, 198, .055) !important;
+}
+
+#calendarioDoctor .fc-day-today .fc-daygrid-day-number {
+    background: #007DC6;
+    color: #fff;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 4px;
+}
+
+#calendarioDoctor .fc-event {
+    border: 0;
+    border-radius: 6px;
+    padding: 2px 4px;
+    cursor: pointer;
+    font-size: .65rem;
+    font-weight: 600;
+    box-shadow: none;
+    transition: transform .15s ease;
+}
+
+#calendarioDoctor .fc-event:hover {
+    transform: translateY(-1px);
+    filter: none;
+}
+
+#calendarioDoctor .fc-event-time {
+    font-weight: 700;
+}
+
+#calendarioDoctor .fc-event-title {
+    font-weight: 600;
+}
+
+#calendarioDoctor .fc-more-link {
+    color: #024296;
+    font-size: .65rem;
+    font-weight: 700;
+}
+
+@media (max-width: 1199.98px) {
+
+    .historial-doctor .calendario-body {
+        padding: .8rem;
+    }
+
+    #calendarioDoctor .fc-toolbar-title {
+        font-size: .95rem;
+    }
+}
+
+@media (max-width: 767.98px) {
+
+    .historial-doctor .calendario-body {
+        padding: .55rem;
+    }
+
+    #calendarioDoctor .fc-button {
+        font-size: .68rem;
+        padding: .35rem .5rem;
+    }
+
+    #calendarioDoctor .fc-col-header-cell-cushion {
+        font-size: .58rem;
+    }
+
+    #calendarioDoctor .fc-event {
+        font-size: .58rem;
+    }
+}
+
+
+/* ================================================================
+   SECCIONES DE LA LISTA (Hoy, Próximas, Pendientes, Finalizadas, Todas)
+================================================================ */
+
+.historial-doctor .citas-filtros {
+    flex-wrap: wrap;
+}
+
+.historial-doctor .cita-filtro {
+    flex: 1 1 auto;
+    white-space: nowrap;
+}
+
+/* Punto de aviso cuando hay turnos pendientes de activar */
+.historial-doctor .cita-filtro.con-alerta:not(.activo)::after {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-left: 5px;
+    border-radius: 50%;
+    background: #f0ad4e;
+    vertical-align: middle;
+}
+
+.historial-doctor .citas-info-busqueda {
+    margin-top: .7rem;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: rgba(0, 125, 198, .08);
+    color: #024296;
+    font-size: .7rem;
+    font-weight: 600;
+}
+
+.historial-doctor .btn-accion.activar {
+    background: #198754;
+    color: #fff;
+}
+
+.historial-doctor .btn-accion.activar:hover {
+    background: #157347;
+    filter: none;
+}
+
+/* AVISO (TOOLTIP) ENTRE CONFIRMACIÓN Y ASISTENCIA
+   Va AL FINAL de historial_citas.css */
+
+.historial-doctor .aviso-asistencia {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 32px;
+    color: #f0ad4e;
+    font-size: .95rem;
+    cursor: help;
+}
+
+.historial-doctor .btn-paso.bloqueado {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+.historial-doctor .btn-paso.principal.bloqueado {
+    background: #8999AE;
+    border-color: #8999AE;
+    color: #fff;
+}
+
+/* FICHAS COMPARTIDAS */
+
+/* Pestañas internas del panel: Recibidas / Enviadas */
+.historial-doctor .compartidos-subtabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: .85rem;
+}
+
+.historial-doctor .compartidos-subtab {
+    flex: 1;
+    border: 1px solid #e4eaf0;
+    background: #f4f7fa;
+    color: #5f6b7a;
+    border-radius: 9px;
+    padding: 6px 8px;
+    font-size: .7rem;
+    font-weight: 600;
+    transition: all .2s ease;
+}
+
+.historial-doctor .compartidos-subtab:hover {
+    background: #eaf3f8;
+    color: #000967;
+}
+
+.historial-doctor .compartidos-subtab.activo {
+    background: #000967;
+    border-color: #000967;
+    color: #fff;
+}
+
+.historial-doctor .compartidos-subtab .cita-filtro-n {
+    opacity: .7;
+    margin-left: 3px;
+}
+
+/* Tarjeta de una ficha compartida */
+.historial-doctor .compartido-item {
+    border: 1px solid #edf0f4;
+    border-left: 4px solid #6f42c1;
+    border-radius: 14px;
+    padding: 11px 12px;
+    margin-bottom: 10px;
+    background: #fff;
+    transition: box-shadow .2s ease;
+}
+
+.historial-doctor .compartido-item:hover {
+    box-shadow: 0 4px 14px rgba(0, 9, 103, .07);
+}
+
+.historial-doctor .compartido-item.nueva {
+    background: #faf8ff;
+}
+
+.historial-doctor .badge-nueva {
+    padding: 3px 9px;
+    border-radius: 20px;
+    background: rgba(111, 66, 193, .12);
+    color: #6f42c1;
+    font-size: .62rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.historial-doctor .compartido-consulta,
+.historial-doctor .compartido-estado {
+    margin-top: 8px;
+    color: #59697c;
+    font-size: .72rem;
+    font-weight: 600;
+}
+
+.historial-doctor .compartido-mensaje {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #f6f9fc;
+    color: #4f5d73;
+    font-size: .74rem;
+    line-height: 1.45;
+    word-break: break-word;
+    white-space: pre-line;
+}
+
+.historial-doctor .btn-accion.revocar {
+    background: rgba(220, 53, 69, .09);
+    color: #dc3545;
+}
+
+/* Selector de doctor dentro de la ficha */
+.offcanvas-ficha .compartir-doctores {
+    max-height: 190px;
+    overflow-y: auto;
+    margin-top: 8px;
+    border: 1px solid #edf0f4;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.offcanvas-ficha .doctor-opcion {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    cursor: pointer;
+    border-bottom: 1px solid #f3f5f8;
+}
+
+.offcanvas-ficha .doctor-opcion:last-child {
+    border-bottom: 0;
+}
+
+.offcanvas-ficha .doctor-opcion:hover {
+    background: #f2f8fc;
+}
+
+.offcanvas-ficha .doctor-opcion.elegido {
+    background: rgba(0, 125, 198, .10);
+}
+
+.offcanvas-ficha .doctor-opcion-avatar {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #edf5fa;
+    color: #024296;
+    font-weight: 700;
+    font-size: .72rem;
+}
+
+.offcanvas-ficha .doctor-opcion-nombre {
+    color: #252b35;
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.offcanvas-ficha .doctor-opcion-detalle {
+    color: #8999AE;
+    font-size: .68rem;
+}
+
+.offcanvas-ficha .compartir-vacio {
+    padding: 14px;
+    text-align: center;
+    color: #8999AE;
+    font-size: .76rem;
+}
+
+/* "Compartida con..." dentro de la ficha */
+.offcanvas-ficha .compartida-con-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    border: 1px solid #edf0f4;
+    border-radius: 10px;
+    font-size: .76rem;
+    color: #4f5d73;
+}
+
+.offcanvas-ficha .compartida-con-item small {
+    display: block;
+    color: #8999AE;
+}
+
+.offcanvas-ficha .compartida-con-titulo {
+    margin-bottom: 6px;
+    color: #000967;
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+.offcanvas-ficha .btn-dejar-compartir {
+    border: 0;
+    background: rgba(220, 53, 69, .09);
+    color: #dc3545;
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: .68rem;
+    font-weight: 600;
+}
+
+/* Aviso de ficha compartida  */
+.offcanvas-ficha .ficha-compartida-banner {
+    margin-bottom: 1rem;
+    padding: .9rem 1rem;
+    border-radius: 15px;
+    background: rgba(111, 66, 193, .08);
+    border: 1px solid rgba(111, 66, 193, .22);
+    color: #4b2e83;
+}
+
+.offcanvas-ficha .ficha-compartida-titulo {
+    font-size: .86rem;
+}
+
+.offcanvas-ficha .ficha-compartida-fecha {
+    margin-top: 2px;
+    font-size: .72rem;
+    color: #7a5fb0;
+}
+
+.offcanvas-ficha .ficha-compartida-mensaje {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-radius: 11px;
+    background: #fff;
+    color: #3d3558;
+    font-size: .8rem;
+    line-height: 1.5;
+    white-space: pre-line;
+    word-break: break-word;
+}
+
+.offcanvas-ficha .ficha-compartida-nota {
+    margin-top: 10px;
+    font-size: .72rem;
+    color: #7a5fb0;
+}
+
+/* Campos de solo lectura: se ven legibles, no "apagados" */
+.offcanvas-ficha .form-control:disabled {
+    background: #f1f4f7;
+    color: #26364a;
+    opacity: 1;
 }

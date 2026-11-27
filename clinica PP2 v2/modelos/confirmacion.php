@@ -241,12 +241,12 @@ class Confirmacion
         return $con->consultarArray($sql);
     }
 
-        // Turnos Activos de HOY que todavía no tienen fila de confirmación
+    // Turnos Activos de HOY que todavía no tienen fila de confirmación
     // (los usa el aviso diario: controladores/cita/enviar_confirmaciones.php)
-    public function listarTurnosDelDiaSinConfirmacion()
+    public function listarTurnosDelDiaSinConfirmacion($horas = 72)
     {
         $con = new Conexion();
-
+        $horas = max(1, intval($horas));
         $sql = "SELECT
                     at.id_agenda_turno,
                     t.fecha_hora,
@@ -290,9 +290,9 @@ class Confirmacion
                     ON c.agenda_turno_id_agenda_turno = at.id_agenda_turno
 
                 WHERE at.estados_id_estados = 1
-                  AND DATE(t.fecha_hora) = CURDATE()
-                  AND t.fecha_hora >= NOW()
-                  AND c.id_confirmacion IS NULL
+                AND t.fecha_hora >= NOW()
+                AND t.fecha_hora <= DATE_ADD(NOW(), INTERVAL $horas HOUR)
+                AND c.id_confirmacion IS NULL
 
                 ORDER BY d.id_doctor ASC, t.fecha_hora ASC";
 

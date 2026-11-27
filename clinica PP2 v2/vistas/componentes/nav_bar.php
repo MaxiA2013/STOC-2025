@@ -331,15 +331,8 @@
 
             </a>
 
-
             <!-- CERRAR SESIÓN -->
-            <a
-                href="vistas/paginas/salida.php"
-                class="btn btn-danger">
-
-                Cerrar Sesión
-
-            </a>
+            <a href="vistas/paginas/salida.php" class="btn btn-danger" data-cerrar-sesion>Cerrar Sesión</a>
 
             <script>
                 window.ID_USUARIO = <?= (int) $_SESSION['id_usuario'] ?>;
