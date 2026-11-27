@@ -1635,6 +1635,9 @@ CREATE TABLE IF NOT EXISTS `clinica`.`obra_social_prestacion` (
   `obra_social_id_obra-social` INT(11) NOT NULL,
   `prestacion_id_prestacion` INT(11) NOT NULL,
   `codigo` VARCHAR(45) NULL DEFAULT NULL,
+  `precio` DECIMAL(10,2) NULL DEFAULT NULL,
+  `estado` VARCHAR(20) NULL DEFAULT NULL,
+  `` TINYINT(1) NULL DEFAULT NULL,
   PRIMARY KEY (`obra_social_id_obra-social`, `prestacion_id_prestacion`),
   INDEX `fk_obra-social_has_prestacion_prestacion1_idx` (`prestacion_id_prestacion` ASC) ,
   INDEX `fk_obra-social_has_prestacion_obra-social1_idx` (`obra_social_id_obra-social` ASC) ,
@@ -1674,6 +1677,78 @@ CREATE TABLE IF NOT EXISTS `clinica`.`ordenes-consulta` (
     ON UPDATE NO ACTION)
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8;
+
+
+-- -----------------------------------------------------
+-- Table `clinica`.`paciente_grupo_sanguineo`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `clinica`.`paciente_grupo_sanguineo` ;
+
+CREATE TABLE IF NOT EXISTS `clinica`.`paciente_grupo_sanguineo` (
+  `paciente_id_paciente` INT(11) NOT NULL,
+  `grupo_sanguineo_id` INT(11) NOT NULL,
+  PRIMARY KEY (`paciente_id_paciente`),
+  INDEX `fk_pgs_grupo` (`grupo_sanguineo_id` ASC) ,
+  CONSTRAINT `fk_pgs_grupo`
+    FOREIGN KEY (`grupo_sanguineo_id`)
+    REFERENCES `clinica`.`grupo_sanguineo` (`id_grupo_sanguineo`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `fk_pgs_paciente`
+    FOREIGN KEY (`paciente_id_paciente`)
+    REFERENCES `clinica`.`paciente` (`id_paciente`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE)
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8mb4;
+
+
+-- -----------------------------------------------------
+-- Table `clinica`.`paciente_has_alergias`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `clinica`.`paciente_has_alergias` ;
+
+CREATE TABLE IF NOT EXISTS `clinica`.`paciente_has_alergias` (
+  `paciente_id_paciente` INT(11) NOT NULL,
+  `alergias_id_alergias` INT(11) NOT NULL,
+  PRIMARY KEY (`paciente_id_paciente`, `alergias_id_alergias`),
+  INDEX `fk_pha_alergias` (`alergias_id_alergias` ASC) ,
+  CONSTRAINT `fk_pha_alergias`
+    FOREIGN KEY (`alergias_id_alergias`)
+    REFERENCES `clinica`.`alergias` (`id_alergias`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `fk_pha_paciente`
+    FOREIGN KEY (`paciente_id_paciente`)
+    REFERENCES `clinica`.`paciente` (`id_paciente`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE)
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8mb4;
+
+
+-- -----------------------------------------------------
+-- Table `clinica`.`paciente_has_condiciones`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `clinica`.`paciente_has_condiciones` ;
+
+CREATE TABLE IF NOT EXISTS `clinica`.`paciente_has_condiciones` (
+  `paciente_id_paciente` INT(11) NOT NULL,
+  `condicion_id_condicion` INT(11) NOT NULL,
+  PRIMARY KEY (`paciente_id_paciente`, `condicion_id_condicion`),
+  INDEX `fk_phc_condicion` (`condicion_id_condicion` ASC) ,
+  CONSTRAINT `fk_phc_condicion`
+    FOREIGN KEY (`condicion_id_condicion`)
+    REFERENCES `clinica`.`condicion` (`id_condicion`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `fk_phc_paciente`
+    FOREIGN KEY (`paciente_id_paciente`)
+    REFERENCES `clinica`.`paciente` (`id_paciente`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE)
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8mb4;
 
 
 -- -----------------------------------------------------
